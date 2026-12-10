@@ -11,6 +11,8 @@ and a status light that shows when someone else on the network is using the scan
 
 ## Features
 
+- **USB first, then Wi-Fi:** the app looks for scanners on USB and the network at once, picks a USB scanner first, and lists every scanner it finds (any brand) on the main screen so you can switch at any time. It remembers your choice, and scanners used before stay in the list even when they are off.
+
 - **One-click scanning.** It finds every scanner on every driver (TWAIN, WIA, eSCL, SANE, Apple) at the same time and connects automatically.
 - **Output formats:**
   - PDF, JPG or PDF + JPG
@@ -30,6 +32,7 @@ and a status light that shows when someone else on the network is using the scan
 - **Drivers:**
   - Epson L14150 and Canon PIXMA TS3150: one-click driver install, with the publisher signature checked. See [Epson Scan 2 driver](#epson-scan-2-driver-epson-l14150-and-other-epson-scanners).
   - Other Epson, Canon and HP models (2024–2026): the Driver setup button opens the right driver page.
+  - **Xerox** VersaLink, AltaLink and C-series multifunction printers from 2024: driverless over the network (AirPrint / eSCL) or with Xerox's scan driver; Driver setup opens Xerox support with the model copied.
   - **Brother** all-in-ones and ADS scanners from 2024 (MFC-L2820DW, DCP-L3560CDW, MFC-J4355DW, MFC-J6960DW, ADS-1800W…): they scan over the network with no driver (AirPrint / eSCL), or with Brother's driver package; Driver setup opens Brother's download page with the model copied.
 - **Over-the-air updates** from this repository's GitHub releases (SHA-256 checked).
 
@@ -85,7 +88,18 @@ Driverless over the network (AirPrint / eSCL), or Brother's Full Driver & Softwa
 | MFC A3 inkjet | 2026 | MFC-J3660DW, MFC-J3960DW, MFC-J6560DW, MFC-J6975DW |
 | ADS document scanners | — | ADS-1300, ADS-1800W |
 
-**Other brands** (Kyocera, Ricoh, Xerox, Samsung, Lexmark and others): any network scanner that supports eSCL / AirPrint is found and used automatically, with the status light and paper sources it reports.
+### Xerox
+
+Driverless over the network (AirPrint / eSCL), or Xerox's scan driver (TWAIN / WIA).
+
+| Series | Year | Models |
+|---|---|---|
+| VersaLink | 2024 | C415, B415, C625, B625 |
+| AltaLink | 2024 | C8230, C8235, C8245, C8255, C8270, B8245, B8255, B8270 |
+| C series | 2025 | C325 |
+| C series | 2026 | C245, C255a, C303a, C305ae |
+
+**Other brands** (Kyocera, Ricoh, Samsung, Lexmark and others): any network scanner that supports eSCL / AirPrint is found and used automatically, with the status light and paper sources it reports.
 
 ## Install
 

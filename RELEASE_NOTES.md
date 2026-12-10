@@ -1,13 +1,11 @@
-## What the Scan?! v1.0.12 — LocalSend for phones and computers
+## What the Scan?! v1.0.13 — USB first, scanner list, Xerox
 
 ### English
-- The **Phone** button is now **LocalSend**: send files to phones **and computers** (Windows, Mac, Linux) on the same network, and receive from them. Works with another What the Scan or with the official LocalSend app.
-- Computers show a computer icon, phones a phone icon, in **Devices with LocalSend**.
-- **Drag & drop:** drag any files onto the LocalSend window to send them.
-- **Mac:** a one-time note explains macOS's *Local Network* permission (and where to turn it on if it was refused).
+- **USB first, then Wi-Fi:** the app looks for scanners on USB and on the network at the same time, and picks a scanner connected by **USB first**. If there is none, it uses one on Wi-Fi. All automatic.
+- **Scanner list on the main screen:** when more than one scanner is found (any brand, any model), a list shows them all, marked **USB** or **Wi-Fi**. Pick one and the app remembers it. The list stays: switch to another scanner at any time, even after a scan. Scanners you used before stay in the list as *not found now* when they are off.
+- **Xerox support (models from 2024):** VersaLink C415 / B415 / C625 / B625, AltaLink C8200 / B8200, Xerox C325, C245, C255a, C303a, C305ae. They scan over the network with no driver (AirPrint / eSCL); Driver setup opens Xerox support with the model copied.
 
 ### Ελληνικά
-- Το κουμπί **Κινητό** έγινε **LocalSend**: στείλε αρχεία σε κινητά **και υπολογιστές** (Windows, Mac, Linux) στο ίδιο δίκτυο και πάρε από αυτά. Δουλεύει με άλλο What the Scan ή με την επίσημη εφαρμογή LocalSend.
-- Στη λίστα **Συσκευές με LocalSend** οι υπολογιστές έχουν εικονίδιο υπολογιστή και τα κινητά εικονίδιο κινητού.
-- **Σύρσιμο αρχείων:** σύρε οποιαδήποτε αρχεία πάνω στο παράθυρο LocalSend για να τα στείλεις.
-- **Mac:** την πρώτη φορά εμφανίζεται εξήγηση για την άδεια *Τοπικό δίκτυο* του macOS (και πού ενεργοποιείται αν είχε απορριφθεί).
+- **Πρώτα USB, μετά Wi-Fi:** η εφαρμογή ψάχνει σαρωτές σε USB και στο δίκτυο ταυτόχρονα και διαλέγει **πρώτα σαρωτή συνδεδεμένο με USB**. Αν δεν υπάρχει, χρησιμοποιεί σαρωτή στο Wi-Fi. Όλα αυτόματα.
+- **Λίστα σαρωτών στην κεντρική οθόνη:** όταν βρεθούν περισσότεροι από ένας σαρωτές (οποιασδήποτε μάρκας και μοντέλου), εμφανίζεται λίστα με όλους, με σήμανση **USB** ή **Wi-Fi**. Διαλέγεις έναν και η εφαρμογή τον θυμάται. Η λίστα μένει: αλλάζεις σαρωτή όποτε θες, και μετά από σάρωση. Οι σαρωτές που έχεις χρησιμοποιήσει μένουν στη λίστα ως *δεν βρέθηκε τώρα* όταν είναι κλειστοί.
+- **Υποστήριξη Xerox (μοντέλα από το 2024):** VersaLink C415 / B415 / C625 / B625, AltaLink C8200 / B8200, Xerox C325, C245, C255a, C303a, C305ae. Σαρώνουν μέσω δικτύου χωρίς driver (AirPrint / eSCL)· η Εγκατάσταση driver ανοίγει την υποστήριξη της Xerox με το μοντέλο αντιγραμμένο.

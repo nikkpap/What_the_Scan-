@@ -27,11 +27,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from concurrent.futures import ThreadPoolExecutor
 from queue import Empty, Queue
 
-VERSION = "1.0.12"
+VERSION = "1.0.13"
 # Change this one line to rename the app everywhere.
 APP_NAME = "What the Scan?!"
 APP_TAGLINE = "Scanner busy? Now you know who."
-BRANDS = "Epson, Canon, HP & Brother"
+BRANDS = "Epson, Canon, HP, Brother & Xerox"
 WINDOWS = sys.platform == "win32"
 MAC = sys.platform == "darwin"
 LINUX = sys.platform.startswith("linux")
@@ -141,6 +141,12 @@ CATALOG = {
                        "MFC-L8930CDW", "MFC-EX575", "DCP-J1260W"),
     "Brother · 2026": ("MFC-J3660DW", "MFC-J3960DW", "MFC-J6560DW", "MFC-J6975DW"),
     "Brother · ADS scanners": ("ADS-1300", "ADS-1800W"),
+    # Xerox multifunction printers from 2024. They scan over the network with no driver (AirPrint / eSCL),
+    # or with Xerox's scan driver (TWAIN / WIA).
+    "Xerox VersaLink · 2024": ("C415", "B415", "C625", "B625"),
+    "Xerox AltaLink · 2024": ("C8230", "C8235", "C8245", "C8255", "C8270", "B8245", "B8255", "B8270"),
+    "Xerox · 2025": ("C325",),
+    "Xerox · 2026": ("C245", "C255a", "C303a", "C305ae"),
 }
 # Names the drivers report for a model, when they differ from the model name.
 # Canon drivers call the TS3150 "TS3100 series".
@@ -226,7 +232,9 @@ DRIVERS
   Epson: Epson Scan 2.  Canon: MP Drivers.  HP (incl. Smart Tank): works over the
   network with no driver (AirPrint / eSCL).  macOS: Image Capture.  Linux: SANE.
   Brother (2024+ MFC / DCP / ADS): over the network with no driver (AirPrint / eSCL),
-  or with Brother's Full Driver & Software Package (TWAIN / WIA).""",
+  or with Brother's Full Driver & Software Package (TWAIN / WIA).
+  Xerox (2024+ VersaLink / AltaLink / C-series): over the network with no driver (AirPrint / eSCL),
+  or with Xerox's scan driver (TWAIN / WIA).""",
     'el': """ΠΩΣ ΣΑΡΩΝΩ (3 βήματα)
   1. Άναψε τον σαρωτή και βάλε το χαρτί (στο τζάμι ή στον τροφοδότη).
   2. Έλεγξε ότι η πάνω κάρτα γράφει  ✓ Συνδέθηκε με <σαρωτής σου>.
@@ -273,7 +281,9 @@ DRIVERS
   Epson: Epson Scan 2.  Canon: MP Drivers.  HP (και Smart Tank): δουλεύει μέσω
   δικτύου χωρίς driver (AirPrint / eSCL).  macOS: Image Capture.  Linux: SANE.
   Brother (MFC / DCP / ADS από 2024): μέσω δικτύου χωρίς driver (AirPrint / eSCL)
-  ή με το Full Driver & Software Package της Brother (TWAIN / WIA).""",
+  ή με το Full Driver & Software Package της Brother (TWAIN / WIA).
+  Xerox (VersaLink / AltaLink / σειρά C από 2024): μέσω δικτύου χωρίς driver (AirPrint / eSCL)
+  ή με τον driver σάρωσης της Xerox (TWAIN / WIA).""",
     'fr': """NUMÉRISER (3 étapes)
   1. Allumez le scanner et placez le papier (vitre ou chargeur de documents).
   2. Vérifiez que la carte du haut indique  ✓ Connecté à <votre scanner>.
@@ -320,7 +330,9 @@ PILOTES
   Epson : Epson Scan 2.  Canon : MP Drivers.  HP (y compris Smart Tank) : en réseau
   sans pilote (AirPrint / eSCL).  macOS : Transfert d’images.  Linux : SANE.
   Brother (MFC / DCP / ADS depuis 2024) : en réseau sans pilote (AirPrint / eSCL),
-  ou avec le Full Driver & Software Package de Brother (TWAIN / WIA).""",
+  ou avec le Full Driver & Software Package de Brother (TWAIN / WIA).
+  Xerox (VersaLink / AltaLink / série C depuis 2024) : en réseau sans pilote (AirPrint / eSCL),
+  ou avec le pilote de numérisation Xerox (TWAIN / WIA).""",
     'de': """SO SCANNEN SIE (3 Schritte)
   1. Scanner einschalten und Papier einlegen (Glasplatte oder Einzug).
   2. Prüfen Sie, dass oben  ✓ Verbunden mit <Ihr Scanner>  steht.
@@ -367,7 +379,9 @@ TREIBER
   Epson: Epson Scan 2.  Canon: MP Drivers.  HP (auch Smart Tank): im Netzwerk ohne
   Treiber (AirPrint / eSCL).  macOS: Digitale Bilder.  Linux: SANE.
   Brother (MFC / DCP / ADS ab 2024): im Netzwerk ohne Treiber (AirPrint / eSCL)
-  oder mit Brothers Full Driver & Software Package (TWAIN / WIA).""",
+  oder mit Brothers Full Driver & Software Package (TWAIN / WIA).
+  Xerox (VersaLink / AltaLink / C-Serie ab 2024): im Netzwerk ohne Treiber (AirPrint / eSCL)
+  oder mit dem Xerox-Scantreiber (TWAIN / WIA).""",
     'it': """COME ACQUISIRE (3 passi)
   1. Accendi lo scanner e inserisci la carta (piano o alimentatore).
   2. Controlla che la scheda in alto dica  ✓ Connesso a <il tuo scanner>.
@@ -414,7 +428,9 @@ DRIVER
   Epson: Epson Scan 2.  Canon: MP Drivers.  HP (anche Smart Tank): in rete senza
   driver (AirPrint / eSCL).  macOS: Acquisizione Immagine.  Linux: SANE.
   Brother (MFC / DCP / ADS dal 2024): in rete senza driver (AirPrint / eSCL)
-  o con il Full Driver & Software Package di Brother (TWAIN / WIA).""",
+  o con il Full Driver & Software Package di Brother (TWAIN / WIA).
+  Xerox (VersaLink / AltaLink / serie C dal 2024): in rete senza driver (AirPrint / eSCL)
+  o con il driver di scansione Xerox (TWAIN / WIA).""",
     'es': """CÓMO ESCANEAR (3 pasos)
   1. Enciende el escáner y coloca el papel (cristal o alimentador).
   2. Comprueba que la tarjeta superior diga  ✓ Conectado a <tu escáner>.
@@ -461,7 +477,9 @@ CONTROLADORES
   Epson: Epson Scan 2.  Canon: MP Drivers.  HP (incl. Smart Tank): en red sin
   controlador (AirPrint / eSCL).  macOS: Captura de Imagen.  Linux: SANE.
   Brother (MFC / DCP / ADS desde 2024): en red sin controlador (AirPrint / eSCL)
-  o con el Full Driver & Software Package de Brother (TWAIN / WIA).""",
+  o con el Full Driver & Software Package de Brother (TWAIN / WIA).
+  Xerox (VersaLink / AltaLink / serie C desde 2024): en red sin controlador (AirPrint / eSCL)
+  o con el controlador de escaneo de Xerox (TWAIN / WIA).""",
     'ro': """CUM SCANAȚI (3 pași)
   1. Porniți scannerul și puneți hârtia (pe geam sau în alimentator).
   2. Verificați că sus scrie  ✓ Conectat la <scannerul dvs.>.
@@ -508,7 +526,9 @@ DRIVERE
   Epson: Epson Scan 2.  Canon: MP Drivers.  HP (inclusiv Smart Tank): în rețea fără
   driver (AirPrint / eSCL).  macOS: Captură imagine.  Linux: SANE.
   Brother (MFC / DCP / ADS din 2024): în rețea fără driver (AirPrint / eSCL)
-  sau cu Full Driver & Software Package de la Brother (TWAIN / WIA).""",
+  sau cu Full Driver & Software Package de la Brother (TWAIN / WIA).
+  Xerox (VersaLink / AltaLink / seria C din 2024): în rețea fără driver (AirPrint / eSCL)
+  sau cu driverul de scanare Xerox (TWAIN / WIA).""",
     'cs': """JAK SKENOVAT (3 kroky)
   1. Zapněte skener a vložte papír (na sklo nebo do podavače).
   2. Zkontrolujte, že horní karta ukazuje  ✓ Připojeno k <váš skener>.
@@ -555,7 +575,9 @@ OVLADAČE
   Epson: Epson Scan 2.  Canon: MP Drivers.  HP (i Smart Tank): po síti bez
   ovladače (AirPrint / eSCL).  macOS: Digitální fotografie.  Linux: SANE.
   Brother (MFC / DCP / ADS od 2024): po síti bez ovladače (AirPrint / eSCL)
-  nebo s balíčkem Full Driver & Software Package od Brother (TWAIN / WIA).""",
+  nebo s balíčkem Full Driver & Software Package od Brother (TWAIN / WIA).
+  Xerox (VersaLink / AltaLink / řada C od 2024): po síti bez ovladače (AirPrint / eSCL)
+  nebo se skenovacím ovladačem Xerox (TWAIN / WIA).""",
     'ru': """КАК СКАНИРОВАТЬ (3 шага)
   1. Включите сканер и положите бумагу (на стекло или в податчик).
   2. Убедитесь, что вверху написано  ✓ Подключено к <ваш сканер>.
@@ -602,7 +624,9 @@ LOCALSEND (одна Wi-Fi): телефоны и компьютеры (Windows, M
   Epson: Epson Scan 2.  Canon: MP Drivers.  HP (включая Smart Tank): по сети без
   драйвера (AirPrint / eSCL).  macOS: Захват изображений.  Linux: SANE.
   Brother (MFC / DCP / ADS с 2024 г.): по сети без драйвера (AirPrint / eSCL)
-  или с пакетом Brother Full Driver & Software Package (TWAIN / WIA).""",
+  или с пакетом Brother Full Driver & Software Package (TWAIN / WIA).
+  Xerox (VersaLink / AltaLink / серия C с 2024 г.): по сети без драйвера (AirPrint / eSCL)
+  или с драйвером сканирования Xerox (TWAIN / WIA).""",
     'ja': """スキャンの手順（3 ステップ）
   1. スキャナーの電源を入れ、用紙をセットします（原稿台または ADF）。
   2. 上のカードに  ✓ <スキャナー> に接続しました  と表示されていることを確認します。
@@ -649,7 +673,9 @@ LOCALSEND（同じ Wi-Fi）: スマートフォンとコンピューター（Win
   Epson: Epson Scan 2。Canon: MP Drivers。HP（Smart Tank を含む）: ドライバーなしで
   ネットワーク経由 (AirPrint / eSCL)。macOS: イメージキャプチャ。Linux: SANE。
   Brother（2024 年以降の MFC / DCP / ADS）: ドライバーなしでネットワーク経由 (AirPrint / eSCL)、
-  または Brother の Full Driver & Software Package (TWAIN / WIA)。""",
+  または Brother の Full Driver & Software Package (TWAIN / WIA)。
+  Xerox（2024 年以降の VersaLink / AltaLink / C シリーズ）: ドライバーなしでネットワーク経由 (AirPrint / eSCL)、
+  または Xerox のスキャンドライバー (TWAIN / WIA)。""",
     'zh': """如何扫描（3 步）
   1. 打开扫描仪并放好纸张（平板或自动进纸器）。
   2. 确认顶部卡片显示  ✓ 已连接到 <你的扫描仪>。
@@ -696,12 +722,72 @@ LOCALSEND（同一 Wi-Fi）：手机和电脑（Windows、Mac、Linux）
   Epson：Epson Scan 2。Canon：MP Drivers。HP（含 Smart Tank）：无需驱动即可通过
   网络使用 (AirPrint / eSCL)。macOS：图像捕捉。Linux：SANE。
   Brother（2024 年起的 MFC / DCP / ADS）：无需驱动即可通过网络使用 (AirPrint / eSCL)，
-  或使用 Brother 的 Full Driver & Software Package (TWAIN / WIA)。""",
+  或使用 Brother 的 Full Driver & Software Package (TWAIN / WIA)。
+  Xerox（2024 年起的 VersaLink / AltaLink / C 系列）：无需驱动即可通过网络使用 (AirPrint / eSCL)，
+  或使用 Xerox 扫描驱动 (TWAIN / WIA)。""",
 }
 
 
 def normalize(text):
     return "".join(c for c in str(text).lower() if c.isalnum())
+
+
+def model_key(name):
+    """The model part of a scanner name ("EPSON L14150 Series" -> "l14150", "Brother MFC-L2820DW" ->
+    "l2820dw"), used to recognise the same scanner under different drivers. Falls back to the whole name."""
+    tokens = [normalize(token) for token in re.findall(r"[A-Za-z]{0,4}\d[A-Za-z0-9]*", re.sub(r"\(.*?\)|\[.*?\]", "", name))]
+    tokens = [token for token in tokens if len(token) >= 3]
+    return max(tokens, key=len) if tokens else normalize(name)
+
+
+def local_usb_names():
+    """Names of scanners/printers plugged in by USB, so USB ones can be tried first. None if unknown."""
+    try:
+        if WINDOWS:
+            script = ("Get-PnpDevice -PresentOnly | Where-Object { ($_.Class -eq 'Image' -or $_.Class -eq 'Printer') "
+                      "-and $_.InstanceId -like 'USB*' } | ForEach-Object { $_.FriendlyName }")
+            env = dict(os.environ)
+            env.pop("PSModulePath", None)
+            result = run_hidden(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                                capture_output=True, text=True, timeout=25, env=env)
+            return [normalize(line) for line in result.stdout.splitlines() if line.strip()] \
+                if result.returncode == 0 else None
+        if MAC:
+            result = subprocess.run(["system_profiler", "SPUSBDataType"], capture_output=True, text=True, timeout=25)
+            return [normalize(line) for line in result.stdout.splitlines() if line.strip().endswith(":")]
+        result = subprocess.run(["lsusb"], capture_output=True, text=True, timeout=10)
+        return [normalize(line) for line in result.stdout.splitlines()] if result.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def connection_kind(name, driver, usb_names, network_names):
+    """'usb' or 'wifi' for one scanner found by one driver."""
+    if driver == "escl":
+        return "wifi"
+    lowered = name.lower()
+    if driver == "sane":
+        if "usb" in lowered:
+            return "usb"
+        if re.search(r"net|airscan|escl|tcp|bjnp|http|\d+\.\d+\.\d+\.\d+", lowered):
+            return "wifi"
+    key = model_key(name)
+    if usb_names is not None and any(key in usb for usb in usb_names):
+        return "usb"
+    if any(key and key in net for net in network_names):
+        return "wifi"
+    if usb_names:
+        return "wifi"  # the computer lists its USB devices and this scanner is not one of them
+    return "usb"
+
+
+def preferred_drivers(brand):
+    """Which driver to use first when the same scanner is found by several."""
+    if WINDOWS:
+        return ("twain", "wia", "escl") if brand in ("Epson", "Canon") else ("escl", "wia", "twain")
+    if MAC:
+        return ("apple", "escl")
+    return ("sane", "escl") if brand in ("Epson", "Canon", "Brother") else ("escl", "sane")
 
 
 def local_broadcasts():
@@ -2211,6 +2297,20 @@ def draw_icon(name, color, size=24):
         p.drawLine(QPointF(12, 3.5), QPointF(12, 14.5))
         p.drawPolyline([QPointF(7.5, 10.5), QPointF(12, 15), QPointF(16.5, 10.5)])
         p.drawPolyline([QPointF(3.5, 15.5), QPointF(3.5, 20.5), QPointF(20.5, 20.5), QPointF(20.5, 15.5)])
+    elif name == "usb":
+        p.drawLine(QPointF(12, 3), QPointF(12, 19))
+        p.drawEllipse(QPointF(12, 20), 1.6, 1.6)
+        p.drawLine(QPointF(12, 12), QPointF(7, 8.5))
+        p.drawLine(QPointF(12, 15), QPointF(17, 11))
+        p.drawRect(QRectF(15.5, 8.5, 3, 3))
+        p.drawEllipse(QPointF(7, 7.5), 1.4, 1.4)
+        p.drawLine(QPointF(10, 5), QPointF(12, 3))
+        p.drawLine(QPointF(14, 5), QPointF(12, 3))
+    elif name == "wifi":
+        p.drawArc(QRectF(3, 5, 18, 18), 45 * 16, 90 * 16)
+        p.drawArc(QRectF(6.5, 8.5, 11, 11), 45 * 16, 90 * 16)
+        p.drawArc(QRectF(10, 12, 4, 4), 45 * 16, 90 * 16)
+        p.drawEllipse(QPointF(12, 18.5), 1.3, 1.3)
     elif name == "computer":
         p.drawRoundedRect(QRectF(3, 4.5, 18, 12), 1.8, 1.8)
         p.drawLine(QPointF(9, 20.5), QPointF(15, 20.5))
@@ -2350,6 +2450,18 @@ def apply_theme(mode):
 UI_LANG = "en"
 
 GR = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "Ψάχνω σαρωτές: πρώτα USB, μετά Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "Βρέθηκαν {count} σαρωτές. Διάλεξε από τη λίστα αυτόν που θέλεις· η εφαρμογή τον θυμάται.",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "Όλοι οι σαρωτές που βρέθηκαν, πρώτα τα USB. Η εφαρμογή θυμάται την επιλογή σου.",
+    "{label}  (not found now)":
+        "{label}  (δεν βρέθηκε τώρα)",
+    "{name} is not found right now. Turn it on; searching again…":
+        "Το {name} δεν βρέθηκε τώρα. Άναψέ το· ψάχνω ξανά…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "Ανοίγει η σελίδα υποστήριξης της Xerox. Το μοντέλο {model} αντιγράφηκε: επικόλλησέ το στην αναζήτηση (Ctrl+V). Τα περισσότερα μοντέλα Xerox σαρώνουν και χωρίς driver μέσω δικτύου.",
     "Send with LocalSend":
         "Αποστολή με LocalSend",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -2749,6 +2861,18 @@ LANG_NAMES = {  # code: (English, Greek, tesseract code)
 
 # Other interface languages (keys are the English texts, like GR above).
 UI_FR = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "Recherche de scanners : d’abord USB, puis Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "{count} scanners trouvés. Choisissez celui que vous voulez dans la liste ; l’application s’en souvient.",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "Tous les scanners trouvés, USB en premier. L’application retient votre choix.",
+    "{label}  (not found now)":
+        "{label}  (introuvable pour l’instant)",
+    "{name} is not found right now. Turn it on; searching again…":
+        "{name} est introuvable pour l’instant. Allumez-le ; nouvelle recherche…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "La page d’assistance Xerox s’ouvre. Le modèle {model} est copié : collez-le dans la recherche (Ctrl+V). La plupart des modèles Xerox numérisent aussi sans pilote en réseau.",
     "Send with LocalSend":
         "Envoyer avec LocalSend",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -3387,6 +3511,18 @@ UI_FR = {
 }
 
 UI_DE = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "Suche Scanner: zuerst USB, dann WLAN…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "{count} Scanner gefunden. Wählen Sie den gewünschten aus der Liste; die App merkt ihn sich.",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "Alle gefundenen Scanner, USB zuerst. Die App merkt sich Ihre Wahl.",
+    "{label}  (not found now)":
+        "{label}  (gerade nicht gefunden)",
+    "{name} is not found right now. Turn it on; searching again…":
+        "{name} wird gerade nicht gefunden. Schalten Sie ihn ein; suche erneut…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "Die Xerox-Supportseite öffnet sich. Das Modell {model} ist kopiert: Fügen Sie es in die Suche ein (Strg+V). Die meisten Xerox-Modelle scannen auch ohne Treiber über das Netzwerk.",
     "Send with LocalSend":
         "Mit LocalSend senden",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -4025,6 +4161,18 @@ UI_DE = {
 }
 
 UI_IT = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "Ricerca degli scanner: prima USB, poi Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "Trovati {count} scanner. Scegli quello che vuoi dall’elenco; l’app lo ricorda.",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "Tutti gli scanner trovati, prima gli USB. L’app ricorda la tua scelta.",
+    "{label}  (not found now)":
+        "{label}  (non trovato ora)",
+    "{name} is not found right now. Turn it on; searching again…":
+        "{name} non è stato trovato ora. Accendilo; nuova ricerca…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "Si apre la pagina di supporto Xerox. Il modello {model} è copiato: incollalo nella ricerca (Ctrl+V). La maggior parte dei modelli Xerox acquisisce anche senza driver in rete.",
     "Send with LocalSend":
         "Invia con LocalSend",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -4663,6 +4811,18 @@ UI_IT = {
 }
 
 UI_ES = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "Buscando escáneres: primero USB, luego Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "Se encontraron {count} escáneres. Elige el que quieras de la lista; la app lo recuerda.",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "Todos los escáneres encontrados, primero los USB. La app recuerda tu elección.",
+    "{label}  (not found now)":
+        "{label}  (no encontrado ahora)",
+    "{name} is not found right now. Turn it on; searching again…":
+        "{name} no se encuentra ahora. Enciéndelo; buscando de nuevo…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "Se abre la página de soporte de Xerox. El modelo {model} está copiado: pégalo en la búsqueda (Ctrl+V). La mayoría de modelos Xerox también escanean sin controlador por la red.",
     "Send with LocalSend":
         "Enviar con LocalSend",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -5301,6 +5461,18 @@ UI_ES = {
 }
 
 UI_RO = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "Se caută scannere: întâi USB, apoi Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "S-au găsit {count} scannere. Alegeți din listă pe cel dorit; aplicația îl ține minte.",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "Toate scannerele găsite, întâi cele USB. Aplicația ține minte alegerea.",
+    "{label}  (not found now)":
+        "{label}  (negăsit acum)",
+    "{name} is not found right now. Turn it on; searching again…":
+        "{name} nu este găsit acum. Porniți-l; se caută din nou…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "Se deschide pagina de asistență Xerox. Modelul {model} este copiat: lipiți-l în căutare (Ctrl+V). Majoritatea modelelor Xerox scanează și fără driver prin rețea.",
     "Send with LocalSend":
         "Trimiteți cu LocalSend",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -5939,6 +6111,18 @@ UI_RO = {
 }
 
 UI_CS = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "Hledám skenery: nejprve USB, pak Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "Nalezeno skenerů: {count}. Vyberte ze seznamu ten, který chcete; aplikace si ho zapamatuje.",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "Všechny nalezené skenery, nejprve USB. Aplikace si vaši volbu zapamatuje.",
+    "{label}  (not found now)":
+        "{label}  (teď nenalezen)",
+    "{name} is not found right now. Turn it on; searching again…":
+        "{name} teď nebyl nalezen. Zapněte ho; hledám znovu…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "Otevírá se stránka podpory Xerox. Model {model} je zkopírovaný: vložte ho do hledání (Ctrl+V). Většina modelů Xerox skenuje i bez ovladače po síti.",
     "Send with LocalSend":
         "Odeslat přes LocalSend",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -6577,6 +6761,18 @@ UI_CS = {
 }
 
 UI_RU = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "Поиск сканеров: сначала USB, затем Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "Найдено сканеров: {count}. Выберите нужный в списке — приложение его запомнит.",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "Все найденные сканеры, сначала USB. Приложение запомнит ваш выбор.",
+    "{label}  (not found now)":
+        "{label}  (сейчас не найден)",
+    "{name} is not found right now. Turn it on; searching again…":
+        "{name} сейчас не найден. Включите его; ищу снова…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "Открывается страница поддержки Xerox. Модель {model} скопирована: вставьте её в поиск (Ctrl+V). Большинство моделей Xerox сканируют и без драйвера по сети.",
     "Send with LocalSend":
         "Отправить через LocalSend",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -7215,6 +7411,18 @@ UI_RU = {
 }
 
 UI_JA = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "スキャナーを検索中: まず USB、次に Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "{count} 台のスキャナーが見つかりました。一覧から使うものを選んでください。アプリが記憶します。",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "見つかったすべてのスキャナー（USB が先）。選択はアプリが記憶します。",
+    "{label}  (not found now)":
+        "{label}（現在見つかりません）",
+    "{name} is not found right now. Turn it on; searching again…":
+        "{name} は現在見つかりません。電源を入れてください。再検索中…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "Xerox のサポートページを開きます。モデル {model} はコピー済みです。検索欄に貼り付けてください (Ctrl+V)。ほとんどの Xerox モデルはドライバーなしでもネットワーク経由でスキャンできます。",
     "Send with LocalSend":
         "LocalSend で送信",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -7853,6 +8061,18 @@ UI_JA = {
 }
 
 UI_ZH = {
+    "Looking for scanners: USB first, then Wi-Fi…":
+        "正在查找扫描仪：先 USB，再 Wi-Fi…",
+    "Found {count} scanners. Choose the one you want from the list; the app remembers it.":
+        "找到 {count} 台扫描仪。请从列表中选择要使用的一台，应用会记住它。",
+    "Every scanner found, USB first. The app remembers your choice.":
+        "找到的所有扫描仪，USB 优先。应用会记住你的选择。",
+    "{label}  (not found now)":
+        "{label}（当前未找到）",
+    "{name} is not found right now. Turn it on; searching again…":
+        "当前未找到 {name}。请打开它，正在重新搜索…",
+    "Xerox's support page is opening. The model {model} is copied: paste it in the search box (Ctrl+V). Most Xerox models also scan with no driver over the network.":
+        "正在打开 Xerox 支持页面。型号 {model} 已复制：请粘贴到搜索框 (Ctrl+V)。大多数 Xerox 型号也可以无需驱动通过网络扫描。",
     "Send with LocalSend":
         "通过 LocalSend 发送",
     "Phones and computers (Windows, Mac, Linux) on the same Wi-Fi or network. You can also drag files here.":
@@ -10082,6 +10302,13 @@ class Scanner(QWidget):
         self.conn_detail.setWordWrap(True)
         texts.addWidget(self.conn_title)
         texts.addWidget(self.conn_detail)
+        self.picker = QComboBox()
+        self.picker.setToolTip(tr("Every scanner found, USB first. The app remembers your choice."))
+        self.picker.setIconSize(QSize(18, 18))
+        self.picker.hide()
+        self.picker.activated.connect(self.picker_changed)
+        self.scanners = []
+        texts.addWidget(self.picker)
         chips_host = QWidget()
         chips_host.setObjectName("plain")
         self.chips_layout = FlowLayout(chips_host, 6)
@@ -10214,9 +10441,9 @@ class Scanner(QWidget):
     def update_connection(self):
         data = self.device.currentData()
         network = self.network.currentData()
-        if self.discoveries:
+        if self.discoveries or getattr(self, "waiting_usb", False):
             self.conn_title.setText(tr("Looking for scanners…"))
-            self.conn_detail.setText(tr("Checking every driver at the same time."))
+            self.conn_detail.setText(tr("Looking for scanners: USB first, then Wi-Fi…"))
             self.conn_icon.setText("…")
             self.restyle(self.conn_icon, "busy")
         elif data:
@@ -10225,8 +10452,9 @@ class Scanner(QWidget):
             details = [tr("via {driver}", driver=driver.upper())]
             if network:
                 details.append(tr("{brand} at {ip}", brand=network[3], ip=network[0]))
-            if self.device.count() > 1:
-                details.append(tr("{count} more in Settings", count=self.device.count() - 1))
+            group = next((g for g in getattr(self, "scanners", []) if tuple(data) in g["options"]), None)
+            if group:
+                details.insert(0, "USB" if group["kind"] == "usb" else "Wi-Fi")
             self.conn_detail.setText("  ·  ".join(details))
             self.conn_icon.setText("✓")
             self.restyle(self.conn_icon, "ok")
@@ -10796,6 +11024,11 @@ class Scanner(QWidget):
                         label=package["label"])) == QMessageBox.StandardButton.Yes:
                     self.install_driver(package, brand, model)
                     return
+        if brand == "Xerox":
+            QGuiApplication.clipboard().setText(model)
+            self.set_status(tr("Xerox's support page is opening. The model {model} is copied: paste it in the search "
+                               "box (Ctrl+V). Most Xerox models also scan with no driver over the network.",
+                               model=model), "info")
         if brand == "Brother":
             QGuiApplication.clipboard().setText(model)
             self.set_status(tr("Brother's download page is opening. The model {model} is copied: paste it in the "
@@ -10813,6 +11046,8 @@ class Scanner(QWidget):
         if brand == "Brother":
             return "https://support.brother.com/g/b/productsearch.aspx?c=gr&lang=el&content=dl" \
                 if UI_LANG == "el" else "https://support.brother.com/g/b/productsearch.aspx?c=us&lang=en&content=dl"
+        if brand == "Xerox":
+            return "https://www.support.xerox.com/"
         return "https://support.hp.com/drivers/scanners"
 
     def install_driver(self, package, brand, model):
@@ -11015,7 +11250,16 @@ class Scanner(QWidget):
         self.timed_out = set()
         self.search_stopped = False
         self.discovery_queue = drivers
-        self.set_status(tr("Looking for scanners ({drivers})…", drivers=", ".join(d.upper() for d in drivers)), "busy")
+        self.usb_names, self.usb_checking, self.waiting_usb = None, True, False
+
+        def usb_done(ok, names):
+            self.usb_names = names if ok else None
+            self.usb_checking = False
+            if self.waiting_usb:
+                self.finish_discovery()
+
+        self.background(local_usb_names, usb_done)
+        self.set_status(tr("Looking for scanners: USB first, then Wi-Fi…"), "busy")
         while self.discovery_queue and len(self.discoveries) < max(1, DISCOVERY_PARALLEL):
             self.start_discovery(backend, self.discovery_queue.pop(0))
         self.discovery_timer.start(DISCOVERY_TIMEOUT_MS)
@@ -11065,7 +11309,16 @@ class Scanner(QWidget):
             count = sum(len(names) for names in self.found.values())
             self.set_status(tr("Looking for scanners… {count} found so far.", count=count), "busy")
             return
+        if getattr(self, "usb_checking", False) and not self.search_stopped:
+            self.waiting_usb = True  # usb_done() finishes the search when the USB check returns
+            QTimer.singleShot(8000, self._usb_give_up)
+            return
         self.finish_discovery()
+
+    def _usb_give_up(self):
+        if self.waiting_usb:
+            self.usb_checking = False
+            self.finish_discovery()
 
     def discovery_timeout(self):
         for process, driver in list(self.discoveries.items()):
@@ -11082,6 +11335,7 @@ class Scanner(QWidget):
             process.kill()
 
     def finish_discovery(self):
+        self.waiting_usb = False
         self.discovery_timer.stop()
         self.searched_once = True
         auto = self.driver.currentData() == "auto"
@@ -11090,18 +11344,21 @@ class Scanner(QWidget):
         for driver, names in self.found.items():
             for name in names:
                 self.device.addItem(f"{name}  ·  {driver.upper()}" if auto else name, (name, driver))
-        options = [self.device.itemData(i) for i in range(self.device.count())]
+        options = [tuple(self.device.itemData(i)) for i in range(self.device.count())]
+        self.build_scanner_list(options)
         saved = (self.settings.value("device", ""), self.settings.value("driver", ""))
-        preferred = next((i for i, option in enumerate(options) if tuple(option) == saved), -1)
-        if preferred < 0:
-            preferred = next((i for i, (name, _) in enumerate(options)
-                              if any(k in normalize(name) for k in ("l14150", "ts3100", "ts3150"))), -1)
-        if preferred < 0 and options:
-            preferred = 0
+        preferred = options.index(saved) if saved in options else -1
+        if preferred < 0 and self.scanners:
+            # USB first, then Wi-Fi: the list is already in that order.
+            preferred = options.index(self.scanners[0]["best"])
         self.device.setCurrentIndex(preferred)
         self.device.blockSignals(False)
+        self.fill_picker()
         self.select_catalog_model()
-        if options:
+        if len(self.scanners) > 1 and saved not in options:
+            self.set_status(tr("Found {count} scanners. Choose the one you want from the list; the app remembers "
+                               "it.", count=len(self.scanners)), "info")
+        elif options:
             self.set_status(tr("Ready. Load the paper and click Scan."), "ok")
         elif self.search_stopped:
             self.set_status(tr("Search stopped. Click Search again when you are ready."), "info")
@@ -11114,6 +11371,73 @@ class Scanner(QWidget):
         self.update_controls()
         self.update_led()
         QTimer.singleShot(0, self.offer_missing_driver)
+
+    def build_scanner_list(self, options):
+        """One entry per physical scanner (the same one can answer on TWAIN, WIA and eSCL), USB first."""
+        network_names = [normalize(f"{data[3]} {data[4]}") for data in
+                         (self.network.itemData(i) for i in range(self.network.count())) if data]
+        usb_names = getattr(self, "usb_names", None)
+        groups = {}
+        for name, driver in options:
+            brand = brand_of(name)
+            key = f"{brand}:{model_key(name)}"
+            group = groups.setdefault(key, {"key": key, "brand": brand, "label": name, "options": [], "kinds": set()})
+            group["options"].append((name, driver))
+            group["kinds"].add(connection_kind(name, driver, usb_names, network_names))
+            if len(re.sub(r"\(.*?\)", "", name)) < len(re.sub(r"\(.*?\)", "", group["label"])):
+                group["label"] = name
+        saved = (self.settings.value("device", ""), self.settings.value("driver", ""))
+        for group in groups.values():
+            group["kind"] = "usb" if "usb" in group["kinds"] else "wifi"
+            order = preferred_drivers(group["brand"])
+            group["options"].sort(key=lambda option: order.index(option[1]) if option[1] in order else 9)
+            group["best"] = saved if saved in group["options"] else group["options"][0]
+        self.scanners = sorted(groups.values(), key=lambda g: (g["kind"] != "usb", g["label"].lower()))
+        known = self.known_scanners()
+        for group in self.scanners:
+            known[group["key"]] = {"label": group["label"], "kind": group["kind"]}
+        self.settings.setValue("known_scanners", json.dumps(dict(list(known.items())[-12:])))
+
+    def known_scanners(self):
+        try:
+            known = json.loads(self.settings.value("known_scanners", "") or "{}")
+            return known if isinstance(known, dict) else {}
+        except ValueError:
+            return {}
+
+    def fill_picker(self):
+        """Main-screen list of every scanner found (and the ones used before, if they are off now)."""
+        self.picker.blockSignals(True)
+        self.picker.clear()
+        current = self.device.currentData()
+        for group in self.scanners:
+            kind = "USB" if group["kind"] == "usb" else "Wi-Fi"
+            self.picker.addItem(icon("usb" if group["kind"] == "usb" else "wifi", "accent_text"),
+                                f"{kind}  ·  {group['label']}", group["key"])
+            if current and tuple(current) in group["options"]:
+                self.picker.setCurrentIndex(self.picker.count() - 1)
+        found = {group["key"] for group in self.scanners}
+        for key, info in self.known_scanners().items():
+            if key not in found:
+                self.picker.addItem(icon("usb" if info.get("kind") == "usb" else "wifi", "muted"),
+                                    tr("{label}  (not found now)", label=info.get("label", key)), key)
+        self.picker.setVisible(self.picker.count() > 1)
+        self.picker.blockSignals(False)
+
+    def picker_changed(self, index):
+        key = self.picker.itemData(index)
+        group = next((g for g in self.scanners if g["key"] == key), None)
+        if group is None:
+            label = self.known_scanners().get(key, {}).get("label", key)
+            self.set_status(tr("{name} is not found right now. Turn it on; searching again…", name=label), "busy")
+            self.discover()
+            return
+        options = [tuple(self.device.itemData(i)) for i in range(self.device.count())]
+        if group["best"] in options:
+            self.device.setCurrentIndex(options.index(group["best"]))
+            self.settings.setValue("device", group["best"][0])
+            self.settings.setValue("driver", group["best"][1])
+            self.set_status(tr("Ready. Load the paper and click Scan."), "ok")
 
     @staticmethod
     def epson_utility():
